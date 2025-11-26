@@ -1,0 +1,851 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quiz de maths dans l’autobus</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+                   Roboto, sans-serif;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #0f172a;
+      --card: #020617;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --muted: #9ca3af;
+    }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #1d4ed8 0, #020617 50%, #000 100%);
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .app {
+      max-width: 600px;
+      width: 100%;
+      padding: 1.2rem;
+      box-sizing: border-box;
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 1rem;
+      padding: 1.2rem 1.4rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.55);
+      backdrop-filter: blur(12px);
+    }
+    h1 {
+      font-size: 1.3rem;
+      margin: 0 0 0.4rem;
+    }
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.8rem;
+    }
+    label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    select {
+      width: 100%;
+      margin: 0.2rem 0 0.8rem;
+      padding: 0.4rem 0.5rem;
+      border-radius: 0.4rem;
+      border: 1px solid #1f2937;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.9rem;
+    }
+    .timer {
+      margin: 0.2rem 0 0.8rem;
+      padding: 0.5rem 0.6rem;
+      border-radius: 0.6rem;
+      background: #020617;
+      border: 1px solid #1f2937;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .timer strong {
+      color: #e5e7eb;
+    }
+    .timer button {
+      flex: 0 0 auto;
+      padding-inline: 0.8rem;
+      font-size: 0.85rem;
+    }
+    .question-topic {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      background: #0f172a;
+      border: 1px solid #1f2937;
+      margin-bottom: 0.4rem;
+    }
+    .question-text {
+      font-size: 1rem;
+      margin-bottom: 0.4rem;
+    }
+    #questionImage {
+      margin: 0.4rem 0 0.6rem;
+    }
+    #questionImage svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0.1rem auto;
+      background: #020617;
+      border-radius: 0.4rem;
+    }
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 0.55rem 0.6rem;
+      border-radius: 0.5rem;
+      border: 1px solid #1f2937;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+    input:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.7rem;
+    }
+    button {
+      flex: 1;
+      border: none;
+      border-radius: 999px;
+      padding: 0.55rem 0.8rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.4);
+      transition: transform 0.08s ease, box-shadow 0.08s ease,
+                  background 0.15s ease;
+    }
+    button.secondary {
+      flex: 0 0 auto;
+      padding-inline: 0.9rem;
+      background: #020617;
+      border: 1px solid #1f2937;
+      color: #e5e7eb;
+      box-shadow: none;
+    }
+    button:active {
+      transform: translateY(1px);
+      box-shadow: 0 5px 12px rgba(15,23,42,0.7);
+      background: var(--primary-dark);
+    }
+    button.secondary:active {
+      background: #030712;
+      box-shadow: none;
+    }
+    .feedback {
+      margin-top: 0.6rem;
+      font-size: 0.9rem;
+    }
+    .feedback.correct {
+      color: var(--accent);
+    }
+    .feedback.wrong {
+      color: var(--danger);
+    }
+    .stats {
+      margin-top: 0.9rem;
+      padding-top: 0.6rem;
+      border-top: 1px dashed #1f2937;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.9rem;
+    }
+    .badge {
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+    }
+    .level {
+      font-weight: 600;
+    }
+    .summary {
+      margin-top: 0.8rem;
+      padding-top: 0.6rem;
+      border-top: 1px dashed #1f2937;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .summary table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.3rem;
+    }
+    .summary th,
+    .summary td {
+      padding: 0.2rem 0.3rem;
+      text-align: left;
+    }
+    .summary th {
+      border-bottom: 1px solid #1f2937;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+    .summary tr:nth-child(even) td {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    @media (max-width: 480px) {
+      .card {
+        padding: 1rem 1.1rem;
+      }
+      .btn-row {
+        flex-direction: column;
+      }
+      .timer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .timer button {
+        width: 100%;
+        text-align: center;
+      }
+      .summary table {
+        font-size: 0.7rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="card">
+      <h1>📚 Quiz de maths pour l’autobus</h1>
+      <p class="subtitle">
+        Choisis un thème, un mode, réponds aux questions et teste ton niveau avant d’arriver à l’école.
+      </p>
+      <div>
+        <label for="topicSelect">Thème du quiz</label>
+        <select id="topicSelect">
+          <option value="all">Tous les thèmes</option>
+          <option value="PEDMAS">PEDMAS (ordre des opérations)</option>
+          <option value="Racines">Racines carrées</option>
+          <option value="Notation">Notation scientifique</option>
+        </select>
+      </div>
+      <div>
+        <label for="modeSelect">Mode</label>
+        <select id="modeSelect">
+          <option value="normal">Mode normal (questions aléatoires)</option>
+          <option value="revision">Mode révision (questions déjà manquées)</option>
+        </select>
+      </div>
+      <div class="timer">
+        <div>
+          <div><strong>Défi autobus – 15 minutes</strong></div>
+          <div id="timerText">Temps restant : 15:00 • Questions dans ce défi : 0 (0 bonnes)</div>
+        </div>
+        <button id="timerBtn" class="secondary">Lancer le défi ⏱️</button>
+      </div>
+      <div id="questionArea">
+        <div class="question-topic" id="questionTopic"></div>
+        <div class="question-text" id="questionText"></div>
+        <div id="questionImage"></div>
+        <input id="answerInput" type="text" autocomplete="off"
+               placeholder="Écris ta réponse ici..." />
+        <div class="btn-row">
+          <button id="checkBtn">Valider</button>
+          <button id="nextBtn" class="secondary">Question suivante ⏭</button>
+        </div>
+        <div id="feedback" class="feedback"></div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="summary" id="summary"></div>
+    </section>
+  </main>
+  <script>
+// === Parent notification config ======================================
+// TODO: replace with your real server URL and emails
+const PARENT_NOTIFICATION_ENDPOINT = "/.netlify/functions/score";
+const CHILD_NAME = "Alex";
+const PARENT_EMAILS = [
+  “rokossa@gmail.com",       // your email
+  “elena.kingbo@gmail.com"  // your wife's email
+];
+// Send result to backend (non-blocking, errors are silently ignored for Alex)
+async function sendResultToServer(result) {
+  try {
+    await fetch(PARENT_NOTIFICATION_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(result)
+    });
+  } catch (err) {
+    console.warn("Could not send result to server:", err);
+  }
+}
+    // --- Question bank -------------------------------------------------------
+    const questionBank = [
+      // PEDMAS / ordre des opérations
+      {
+        topic: "PEDMAS",
+        text: "Calcule : 4 - (5 − 3) × 2² + 12 ÷ 3 − 7",
+        type: "numeric",
+        answer: -7
+      },
+      {
+        topic: "PEDMAS",
+        text: "Calcule : (6 + 4) × 3 − 5²",
+        type: "numeric",
+        answer: 5
+      },
+      {
+        topic: "PEDMAS",
+        text: "Calcule : 18 ÷ (3 × 2) + 4²",
+        type: "numeric",
+        answer: 10
+      },
+      {
+        topic: "PEDMAS",
+        text: "Calcule : 30 − 4 × (2 + 5)",
+        type: "numeric",
+        answer: 2
+      },
+      {
+        topic: "PEDMAS",
+        text: "Calcule : 5 + 3 × (10 − 4)",
+        type: "numeric",
+        answer: 23
+      },
+      {
+        topic: "PEDMAS",
+        text: "Calcule : (7 − 2)² + 6 ÷ 3",
+        type: "numeric",
+        answer: 31
+      },
+      {
+        topic: "PEDMAS",
+        text: "Calcule : 40 ÷ 5 × 2 − 6",
+        type: "numeric",
+        answer: 10
+      },
+      {
+        topic: "PEDMAS",
+        text: "Calcule : 12 − [4 × (3 − 1)] + 2²",
+        type: "numeric",
+        answer: 8
+      },
+      // Racines carrées
+      {
+        topic: "Racines",
+        text: "Donne la racine carrée de 121.",
+        type: "numeric",
+        answer: 11
+      },
+      {
+        topic: "Racines",
+        text: "Donne la racine carrée de 64.",
+        type: "numeric",
+        answer: 8
+      },
+      {
+        topic: "Racines",
+        text: "Donne la racine carrée de 49.",
+        type: "numeric",
+        answer: 7
+      },
+      {
+        topic: "Racines",
+        text: "Donne la racine carrée de 144.",
+        type: "numeric",
+        answer: 12
+      },
+      {
+        topic: "Racines",
+        text: "Estime √8 au dixième près (0,1) :",
+        type: "numeric",
+        answer: 2.8
+      },
+      {
+        topic: "Racines",
+        text: "À quel entier √50 est-il le plus proche ?",
+        type: "numeric",
+        answer: 7
+      },
+      {
+        topic: "Racines",
+        text: "Regarde ce carré : il est formé de 3 cases par 3 cases. Quelle est la racine carrée du nombre total de petits carrés ?",
+        type: "numeric",
+        answer: 3,
+        imageHtml: `
+          <svg viewBox="0 0 90 90">
+            <rect x="1" y="1" width="88" height="88" stroke="#4b5563" fill="none" stroke-width="2" />
+            <!-- 3x3 grid -->
+            <g stroke="#4b5563" stroke-width="1">
+              <line x1="30" y1="1" x2="30" y2="89" />
+              <line x1="60" y1="1" x2="60" y2="89" />
+              <line x1="1" y1="30" x2="89" y2="30" />
+              <line x1="1" y1="60" x2="89" y2="60" />
+            </g>
+          </svg>
+        `
+      },
+      {
+        topic: "Racines",
+        text: "Regarde ce carré : il est formé de 4 cases par 4 cases. Quelle est la racine carrée du nombre total de petits carrés ?",
+        type: "numeric",
+        answer: 4,
+        imageHtml: `
+          <svg viewBox="0 0 90 90">
+            <rect x="1" y="1" width="88" height="88" stroke="#4b5563" fill="none" stroke-width="2" />
+            <!-- 4x4 grid -->
+            <g stroke="#4b5563" stroke-width="1">
+              <line x1="22.5" y1="1" x2="22.5" y2="89" />
+              <line x1="45" y1="1" x2="45" y2="89" />
+              <line x1="67.5" y1="1" x2="67.5" y2="89" />
+              <line x1="1" y1="22.5" x2="89" y2="22.5" />
+              <line x1="1" y1="45" x2="89" y2="45" />
+              <line x1="1" y1="67.5" x2="89" y2="67.5" />
+            </g>
+          </svg>
+        `
+      },
+      // Notation scientifique
+      {
+        topic: "Notation",
+        text: "Écris 4 500 000 en notation scientifique (ex.: 4.5x10^6 ou 4.5e6).",
+        type: "text",
+        answers: ["4.5x10^6", "4.5×10^6", "4.5*10^6", "4.5e6"]
+      },
+      {
+        topic: "Notation",
+        text: "Écris 0,00056 en notation scientifique.",
+        type: "text",
+        answers: ["5.6x10^-4", "5.6×10^-4", "5.6*10^-4", "5.6e-4"]
+      },
+      {
+        topic: "Notation",
+        text: "Écris 12 000 000 000 en notation scientifique.",
+        type: "text",
+        answers: ["1.2x10^10", "1.2×10^10", "1.2*10^10", "1.2e10"]
+      },
+      {
+        topic: "Notation",
+        text: "Le nombre 3.2 × 10⁵ est-il plus grand ou plus petit que 2.9 × 10⁵ ? (réponds: plus grand / plus petit)",
+        type: "text",
+        answers: ["plusgrand", "plus grand"]
+      },
+      {
+        topic: "Notation",
+        text: "Écris 0,0034 en notation scientifique.",
+        type: "text",
+        answers: ["3.4x10^-3", "3.4×10^-3", "3.4*10^-3", "3.4e-3"]
+      },
+      {
+        topic: "Notation",
+        text: "Écris 250 000 en notation scientifique.",
+        type: "text",
+        answers: ["2.5x10^5", "2.5×10^5", "2.5*10^5", "2.5e5"]
+      },
+      {
+        topic: "Notation",
+        text: "Lequel est plus grand : 5.1 × 10³ ou 4.9 × 10³ ? (réponds: 5.1 ou 4.9)",
+        type: "text",
+        answers: ["5.1", "5,1"]
+      }
+    ];
+    // Assign stable IDs to questions
+    questionBank.forEach((q, index) => {
+      q.id = index;
+    });
+    // --- Global stats --------------------------------------------------------
+    let currentQuestion = null;
+    let stats = {
+      total: 0,
+      correct: 0,
+      perTopic: {
+        PEDMAS: { total: 0, correct: 0 },
+        Racines: { total: 0, correct: 0 },
+        Notation: { total: 0, correct: 0 }
+      }
+    };
+    let questionJustChecked = false;
+    // --- Missed questions (for revision mode) --------------------------------
+    let missedQuestionIds = new Set();
+    function loadMissedQuestions() {
+      try {
+        const raw = localStorage.getItem("mathBusMissed");
+        if (!raw) return;
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          missedQuestionIds = new Set(arr.map(Number));
+        }
+      } catch (e) {
+        missedQuestionIds = new Set();
+      }
+    }
+    function saveMissedQuestions() {
+      const arr = Array.from(missedQuestionIds);
+      localStorage.setItem("mathBusMissed", JSON.stringify(arr));
+    }
+    // --- Challenge (15-minute bus mode) -------------------------------------
+    const challenge = {
+      active: false,
+      remaining: 0,       // in seconds
+      intervalId: null,
+      total: 0,
+      correct: 0
+    };
+    function startChallenge() {
+      challenge.active = true;
+      challenge.remaining = 15 * 60; // 15 minutes
+      challenge.total = 0;
+      challenge.correct = 0;
+      const btn = document.getElementById("timerBtn");
+      btn.textContent = "Arrêter le défi ✋";
+      if (challenge.intervalId) {
+        clearInterval(challenge.intervalId);
+      }
+      challenge.intervalId = setInterval(() => {
+        challenge.remaining--;
+        if (challenge.remaining <= 0) {
+          challenge.remaining = 0;
+          stopChallenge(true);
+        }
+        updateTimerDisplay();
+      }, 1000);
+      updateTimerDisplay();
+    }
+    function stopChallenge(fromTimeout = false) {
+      challenge.active = false;
+      if (challenge.intervalId) {
+        clearInterval(challenge.intervalId);
+        challenge.intervalId = null;
+      }
+      const btn = document.getElementById("timerBtn");
+      btn.textContent = "Lancer le défi ⏱️";
+      updateTimerDisplay();
+      if (fromTimeout) {
+        const pct = challenge.total > 0
+          ? Math.round((challenge.correct / challenge.total) * 100)
+          : 0;
+        alert(
+          "⏰ Fin du défi de 15 minutes !\n\n" +
+          "Questions répondues : " + challenge.total + "\n" +
+          "Bonnes réponses : " + challenge.correct + "\n" +
+          "Score : " + pct + " %"
+        );
+      }
+    }
+    function formatTime(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return `${m.toString().padStart(2,"0")}:${s.toString().padStart(2,"0")}`;
+    }
+    function updateTimerDisplay() {
+      const textEl = document.getElementById("timerText");
+      const remaining = challenge.active ? challenge.remaining : 15 * 60;
+      const timeStr = formatTime(remaining);
+      const pct = challenge.total > 0
+        ? Math.round((challenge.correct / challenge.total) * 100)
+        : 0;
+      textEl.textContent =
+        `Temps restant : ${timeStr} • Questions dans ce défi : ${challenge.total} (${challenge.correct} bonnes, ${pct} %)`;
+    }
+    // --- Daily progress persistence -----------------------------------------
+    function getTodayKey() {
+      const d = new Date();
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+    function loadProgressStore() {
+      try {
+        const raw = localStorage.getItem("mathBusProgress");
+        if (!raw) return {};
+        const obj = JSON.parse(raw);
+        return obj && typeof obj === "object" ? obj : {};
+      } catch (e) {
+        return {};
+      }
+    }
+    function saveProgressStore(store) {
+      localStorage.setItem("mathBusProgress", JSON.stringify(store));
+    }
+    function ensureDayEntry(store, key) {
+      if (!store[key]) {
+        store[key] = {
+          total: 0,
+          correct: 0,
+          perTopic: {
+            PEDMAS: { total: 0, correct: 0 },
+            Racines: { total: 0, correct: 0 },
+            Notation: { total: 0, correct: 0 }
+          },
+          challenge: { total: 0, correct: 0 }
+        };
+      }
+    }
+    function recordProgress(isCorrect) {
+      const store = loadProgressStore();
+      const key = getTodayKey();
+      ensureDayEntry(store, key);
+      const day = store[key];
+      day.total++;
+      if (isCorrect) day.correct++;
+      const t = currentQuestion.topic;
+      if (day.perTopic[t]) {
+        day.perTopic[t].total++;
+        if (isCorrect) day.perTopic[t].correct++;
+      }
+      if (challenge.active) {
+        day.challenge.total++;
+        if (isCorrect) day.challenge.correct++;
+      }
+      saveProgressStore(store);
+      updateProgressSummary(store);
+    }
+    function updateProgressSummary(existingStore) {
+      const summaryEl = document.getElementById("summary");
+      const store = existingStore || loadProgressStore();
+      const keys = Object.keys(store).sort(); // ascending dates
+      if (keys.length === 0) {
+        summaryEl.innerHTML = `
+          <div><strong>Résumé des 7 derniers jours</strong></div>
+          <div>Aucune donnée encore. Commence le quiz pour voir ta progression 🙂</div>
+        `;
+        return;
+      }
+      const last7 = keys.slice(-7);
+      let rows = "";
+      for (const key of last7) {
+        const d = store[key];
+        const pct = d.total > 0 ? Math.round((d.correct / d.total) * 100) : 0;
+        const label = key.split("-").reverse().join("/"); // yyyy-mm-dd -> dd/mm/yyyy
+        rows += `
+          <tr>
+            <td>${label}</td>
+            <td>${d.correct}/${d.total}</td>
+            <td>${pct}%</td>
+            <td>${d.challenge.correct}/${d.challenge.total}</td>
+          </tr>
+        `;
+      }
+      summaryEl.innerHTML = `
+        <div><strong>Résumé des 7 derniers jours</strong></div>
+        <div>(Score total et résultats spécifiques au défi de 15 minutes)</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Jour</th>
+              <th>Score</th>
+              <th>%</th>
+              <th>Défi 15 min</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+    // --- Helpers -------------------------------------------------------------
+    function getCurrentMode() {
+      return document.getElementById("modeSelect").value || "normal";
+    }
+    function pickRandomQuestion() {
+      const topicFilter = document.getElementById("topicSelect").value;
+      const mode = getCurrentMode();
+      let pool =
+        topicFilter === "all"
+          ? [...questionBank]
+          : questionBank.filter(q => q.topic === topicFilter);
+      // Révision : filtrer seulement sur les questions déjà manquées
+      if (mode === "revision") {
+        const revisionPool = pool.filter(q => missedQuestionIds.has(q.id));
+        if (revisionPool.length > 0) {
+          pool = revisionPool;
+        }
+        // s'il n'y a encore aucune question manquée, on garde le pool normal
+      }
+      if (pool.length === 0) {
+        return null;
+      }
+      const idx = Math.floor(Math.random() * pool.length);
+      return pool[idx];
+    }
+    function showQuestion() {
+      currentQuestion = pickRandomQuestion();
+      questionJustChecked = false;
+      const topicLabel = {
+        PEDMAS: "PEDMAS / ordre des opérations",
+        Racines: "Racines carrées",
+        Notation: "Notation scientifique"
+      };
+      const topicEl = document.getElementById("questionTopic");
+      const textEl = document.getElementById("questionText");
+      const imgEl = document.getElementById("questionImage");
+      if (!currentQuestion) {
+        topicEl.textContent = "";
+        textEl.textContent = "Aucune question disponible pour ce filtre.";
+        imgEl.innerHTML = "";
+        return;
+      }
+      topicEl.textContent =
+        topicLabel[currentQuestion.topic] || currentQuestion.topic;
+      textEl.textContent = currentQuestion.text;
+      imgEl.innerHTML = currentQuestion.imageHtml || "";
+      const answerInput = document.getElementById("answerInput");
+      answerInput.value = "";
+      answerInput.focus();
+      const feedbackEl = document.getElementById("feedback");
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+    }
+    function normalizeTextAnswer(text) {
+      return text
+        .toString()
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "")
+        .replace(/,/g, ".")
+        .replace(/×/g, "x")
+        .replace(/·/g, "x");
+    }
+    function checkAnswer() {
+      if (!currentQuestion) return;
+      const inputEl = document.getElementById("answerInput");
+      let userVal = inputEl.value.trim();
+      const feedbackEl = document.getElementById("feedback");
+      if (userVal === "") {
+        feedbackEl.textContent = "Écris une réponse avant de valider 🙂";
+        feedbackEl.className = "feedback";
+        return;
+      }
+      let isCorrect = false;
+      let correctDisplay = "";
+      if (currentQuestion.type === "numeric") {
+        const userNum = Number(userVal.replace(",", "."));
+        const expected = currentQuestion.answer;
+        const tolerance = 0.05; // pour arrondis
+        if (!Number.isNaN(userNum) && Math.abs(userNum - expected) <= tolerance) {
+          isCorrect = true;
+        }
+        correctDisplay = String(expected).replace(".", ",");
+      } else {
+        const normUser = normalizeTextAnswer(userVal);
+        const accepted = (currentQuestion.answers || []).map(normalizeTextAnswer);
+        isCorrect = accepted.includes(normUser);
+        correctDisplay = currentQuestion.answers
+          ? currentQuestion.answers[0]
+          : "";
+      }
+      // Global stats
+      stats.total++;
+      stats.perTopic[currentQuestion.topic].total++;
+      if (isCorrect) {
+        stats.correct++;
+        stats.perTopic[currentQuestion.topic].correct++;
+      }
+      // Missed-questions set for revision mode
+      if (isCorrect) {
+        if (missedQuestionIds.has(currentQuestion.id)) {
+          missedQuestionIds.delete(currentQuestion.id);
+        }
+      } else {
+        missedQuestionIds.add(currentQuestion.id);
+      }
+      saveMissedQuestions();
+      // Challenge stats
+      if (challenge.active) {
+        challenge.total++;
+        if (isCorrect) {
+          challenge.correct++;
+        }
+        updateTimerDisplay();
+      }
+      questionJustChecked = true;
+      updateStats();
+      recordProgress(isCorrect);
+      if (isCorrect) {
+        feedbackEl.textContent = "✅ Bravo, c’est correct !";
+        feedbackEl.className = "feedback correct";
+      } else {
+        feedbackEl.textContent =
+          "❌ Pas tout à fait. Réponse attendue : " + correctDisplay;
+        feedbackEl.className = "feedback wrong";
+      }
+    }
+    function computeLevel(pct) {
+      if (pct >= 80) return "🚀 Niveau très solide";
+      if (pct >= 60) return "💪 Bon niveau, continue comme ça";
+      if (pct >= 40) return "🙂 En progrès, encore un peu d’entraînement";
+      if (pct > 0) return "🧱 À travailler, ne te décourage pas !";
+      return "Commence le quiz pour voir ton niveau 🔍";
+    }
+    function updateStats() {
+      const statsEl = document.getElementById("stats");
+      const pct = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
+      const levelText = computeLevel(pct);
+      function topicLine(name, key) {
+        const t = stats.perTopic[key];
+        if (!t.total) return "";
+        const p = Math.round((t.correct / t.total) * 100);
+        return `<span class="badge">${name}: ${t.correct}/${t.total} (${p}%)</span>`;
+      }
+      statsEl.innerHTML = `
+        <div class="badge level">Score global : ${stats.correct}/${stats.total} (${pct}%)</div>
+        <div>${levelText}</div>
+        ${topicLine("PEDMAS", "PEDMAS")}
+        ${topicLine("Racines", "Racines")}
+        ${topicLine("Notation scientifique", "Notation")}
+      `;
+    }
+    // --- Event listeners -----------------------------------------------------
+    document.getElementById("checkBtn").addEventListener("click", checkAnswer);
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (!questionJustChecked && stats.total > 0) {
+        checkAnswer();
+      } else {
+        showQuestion();
+      }
+    });
+    document.getElementById("topicSelect").addEventListener("change", () => {
+      showQuestion();
+    });
+    document.getElementById("modeSelect").addEventListener("change", () => {
+      showQuestion();
+    });
+    document.getElementById("answerInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        checkAnswer();
+      }
+    });
+    document.getElementById("timerBtn").addEventListener("click", () => {
+      if (!challenge.active) {
+        startChallenge();
+      } else {
+        stopChallenge(false);
+      }
+    });
+    // --- Initialisation ------------------------------------------------------
+    loadMissedQuestions();
+    showQuestion();
+    updateStats();
+    updateTimerDisplay();
+    updateProgressSummary();
+  </script>
+</body>
+</html>
